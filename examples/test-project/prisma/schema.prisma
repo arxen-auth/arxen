@@ -1,0 +1,481 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// <arxen:generated>
+// ─────────────────────────────────────────────────────────────────────────────
+// Identity plugin — User, Session, Device, and Better Auth's own tables.
+//
+// Phase 1 (roadmap/tasklists/phase-1-identity-core.md, PRD 02). This is a
+// schema *fragment*, not a standalone schema — no `datasource`/`generator`
+// block here on purpose (Phase 2's `arxen generate` merges every installed
+// plugin's own fragment into the consumer's real `prisma/schema.prisma` /
+// `prisma/arxen/*.prisma`, per roadmap/tasklists/phase-2-adapter-and-schema-cli.md).
+//
+// Ported from Rykira's `packages/database/prisma/schema/identity.prisma`
+// (PRD 02, Reuse source), field-for-field, with every `applicationId` column,
+// relation, and composite index dropped: Rykira ran one Better Auth instance
+// per Application, so every table here was Application-scoped to keep two
+// Applications' user pools from colliding. Arxen has no Application tier —
+// `createAuth()` is called exactly once per project, against exactly one
+// database — so there is nothing left to scope against. `User.email` is
+// globally unique here, not `[applicationId, email]` unique.
+//
+// Naming note (unchanged from Rykira): Better Auth's own conceptual
+// "account" table (an OAuth link or a stored credential/password row) is
+// named `IdentityAccount` here, mapped to `identity_account`, to leave the
+// name `Account` free for a future plugin that wants it — the two are
+// unrelated concepts that happen to share Better Auth's default model name.
+// `packages/core`'s `createIdentityInstance` (see
+// `src/identity/create-identity-instance.ts`) configures Better Auth's
+// `account.modelName` / `verification.modelName` to point at
+// `identityAccount` / `identityVerification` accordingly; every other model
+// keeps Better Auth's default name.
+//
+// Tenant isolation: none. Unlike Rykira, `packages/core` never wraps the
+// adapter it's handed with anything that injects a scoping column —
+// `createAuth({ database })`'s adapter is passed straight to Better Auth
+// (see create-identity-instance.ts). There is exactly one tenant: the
+// consuming project itself.
+//
+// Id generation: every `id` field below is a bare `String @id`, with no
+// `@default(cuid())` — a deliberate divergence from Rykira's own
+// identity.prisma, which relied on Prisma's column default and configured
+// Better Auth's `generateId: false` to defer to it. `create-identity-instance.ts`
+// explains why: that coupling only holds for a Prisma-backed adapter
+// specifically, and Phase 2's own stated goal for `@arxen/adapter-prisma`
+// is not painting the adapter interface into a Prisma-only corner. Better
+// Auth generates every id itself and writes it explicitly on insert, so no
+// database-level default is needed here.
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+// The end-user account record — id, email, name, avatar, status, createdAt
+// per PRD 02, requirement 1. This *is* Better Auth's `user` model (not a
+// separate table it references): Better Auth's own field is called `image`,
+// mapped here to our `avatar` column name via `createIdentityInstance`'s
+// `user.fields` config, so the column matches Arxen's own naming while
+// Better Auth still writes to it under the hood. `status` is likewise ours,
+// not Better Auth's own schema — declared as a Better Auth `additionalField`
+// (same file) so it round-trips through Better Auth's internal adapter
+// reads/writes like any other column.
+model User {
+  id String @id
+
+  email         String     @unique
+  emailVerified Boolean    @default(false)
+  name          String?
+  // Better Auth's `image` field, renamed at the ORM boundary — see file
+  // header.
+  avatar        String?
+  status        UserStatus @default(ACTIVE)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sessions Session[]
+  accounts IdentityAccount[]
+  passkeys Passkey[]
+  devices  Device[]
+
+  @@map("user")
+}
+
+// A Better Auth session. Domain Model: "Session: A Better Auth session:
+// token, userId, deviceId (nullable), expiresAt, ipAddress, userAgent."
+model Session {
+  id String @id
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+
+  deviceId String?
+  device   Device? @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@map("session")
+}
+
+// Better Auth's "account" concept: one linked auth method for a User — an
+// OAuth provider link (`providerId: "google"`) or the stored password hash
+// for email/password (`providerId: "credential"`). Named `IdentityAccount`
+// (table `identity_account`) — see file header.
+model IdentityAccount {
+  id String @id
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // The linked identity's id at the provider (or `userId` again, for the
+  // `credential` provider) — Better Auth's own field name.
+  accountId             String
+  providerId            String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  // Hashed password, only populated when providerId = "credential".
+  password              String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+  @@map("identity_account")
+}
+
+// Better Auth's "verification" table — email verification tokens, password
+// reset tokens, and the like.
+model IdentityVerification {
+  id String @id
+
+  identifier String
+  value      String
+  expiresAt  DateTime
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("identity_verification")
+}
+
+// Better Auth's `passkey` plugin table (`@better-auth/passkey`). Field names
+// mirror the plugin's own schema (`name`, `publicKey`, `userId`,
+// `credentialID`, `counter`, `deviceType`, `backedUp`, `transports`,
+// `aaguid`) exactly, since `createIdentityInstance` doesn't remap this
+// model.
+model Passkey {
+  id String @id
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  name         String?
+  publicKey    String
+  credentialID String  @unique
+  counter      Int     @default(0)
+  deviceType   String
+  backedUp     Boolean @default(false)
+  transports   String?
+  aaguid       String?
+
+  // Ours, not Better Auth's — optional link to the friendly Device metadata
+  // this credential was registered from. See `Device` below.
+  deviceId String?
+  device   Device? @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@map("passkey")
+}
+
+// Ours, not Better Auth's. Domain Model: "Device: Optional metadata tied to a
+// session or passkey credential: name, platform, lastSeenAt." Same posture
+// as Rykira's own Phase 1: the table exists so a future "sign out this
+// device" UI (Arxen's Studio, Phase 9) has something to read, but nothing
+// this phase manages it beyond create-on-first-use.
+model Device {
+  id String @id
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  name       String?
+  platform   String?
+  lastSeenAt DateTime @default(now())
+
+  createdAt DateTime @default(now())
+
+  sessions Session[]
+  passkeys Passkey[]
+
+  @@index([userId])
+  @@map("device")
+}
+
+
+// Organization plugin — deliberately no relation to Identity's User model:
+// plugins communicate through contracts, and user ids are plain references.
+enum MembershipStatus {
+  INVITED
+  ACTIVE
+  SUSPENDED
+  REMOVED
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  EXPIRED
+  REVOKED
+}
+
+model Organization {
+  id        String @id @default(cuid())
+  name      String
+  type      String
+  settings  Json   @default("{}")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  memberships Membership[]
+  invitations Invitation[]
+  hierarchyNodes HierarchyNode[]
+
+  @@index([type])
+  @@map("organization")
+}
+
+model Membership {
+  id             String @id @default(cuid())
+  userId         String
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  hierarchyNodeId String?
+  hierarchyNode   HierarchyNode? @relation(fields: [hierarchyNodeId], references: [id], onDelete: Restrict)
+  status         MembershipStatus @default(ACTIVE)
+  createdAt      DateTime @default(now())
+
+  @@unique([userId, organizationId])
+  @@index([organizationId])
+  @@index([userId])
+  @@index([hierarchyNodeId])
+  @@map("membership")
+}
+
+model HierarchyNode {
+  id             String @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  parentNodeId   String?
+  parent         HierarchyNode? @relation("HierarchyNodeTree", fields: [parentNodeId], references: [id], onDelete: Restrict)
+  children       HierarchyNode[] @relation("HierarchyNodeTree")
+  name           String
+  type           String
+  createdAt      DateTime @default(now())
+
+  memberships Membership[]
+
+  @@index([organizationId])
+  @@index([parentNodeId])
+  @@map("hierarchy_node")
+}
+
+model Invitation {
+  id              String @id @default(cuid())
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  email           String
+  invitedByUserId String
+  hierarchyNodeId String?
+  accessProfileIds String[] @default([])
+  token           String @unique
+  expiresAt       DateTime
+  status          InvitationStatus @default(PENDING)
+  createdAt       DateTime @default(now())
+
+  @@index([organizationId])
+  @@index([email])
+  @@map("invitation")
+}
+
+
+// Access Control is intentionally isolated from Identity and Organization:
+// userId and organizationId are opaque references owned by their plugins.
+model Resource {
+  id String @id @default(cuid())
+  name String @unique
+  description String?
+  deprecatedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  actions Action[]
+  profileGrants ProfileGrant[]
+  policies Policy[]
+  attributeLookupUrl String?
+  attributeLookupSecret String?
+  @@map("resource")
+}
+
+model Action {
+  id String @id @default(cuid())
+  resourceId String
+  resource Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  name String
+  deprecatedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  policies Policy[]
+  @@unique([resourceId, name])
+  @@map("action")
+}
+
+model AccessProfile {
+  id String @id @default(cuid())
+  organizationId String?
+  name String
+  description String?
+  isSystemDefined Boolean @default(false)
+  createdBy String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  grants ProfileGrant[]
+  assignments AccessProfileAssignment[]
+  policies Policy[]
+  @@unique([organizationId, name])
+  @@map("access_profile")
+}
+
+model ProfileGrant {
+  id String @id @default(cuid())
+  accessProfileId String
+  accessProfile AccessProfile @relation(fields: [accessProfileId], references: [id], onDelete: Cascade)
+  resourceId String
+  resource Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  actionIds String[] @default([])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@unique([accessProfileId, resourceId])
+  @@map("profile_grant")
+}
+
+model AccessProfileAssignment {
+  id String @id @default(cuid())
+  accessProfileId String
+  accessProfile AccessProfile @relation(fields: [accessProfileId], references: [id], onDelete: Cascade)
+  userId String
+  organizationId String
+  scopeHierarchyNodeId String?
+  assignedAt DateTime @default(now())
+  assignedBy String?
+  @@unique([accessProfileId, userId, organizationId])
+  @@index([userId, organizationId])
+  @@map("access_profile_assignment")
+}
+
+model ConditionSet {
+  id String @id @default(cuid())
+  name String @unique
+  conditions Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  policies Policy[]
+  @@map("condition_set")
+}
+
+model Policy {
+  id String @id @default(cuid())
+  accessProfileId String?
+  accessProfile AccessProfile? @relation(fields: [accessProfileId], references: [id], onDelete: Cascade)
+  resourceId String?
+  resource Resource? @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  actionId String?
+  action Action? @relation(fields: [actionId], references: [id], onDelete: Cascade)
+  conditionSetId String?
+  conditionSet ConditionSet? @relation(fields: [conditionSetId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+  @@index([accessProfileId])
+  @@map("policy")
+}
+
+model RelationshipTie {
+  id String @id @default(cuid())
+  subjectUserId String
+  relation String
+  resourceInstanceId String
+  createdAt DateTime @default(now())
+  @@unique([subjectUserId, relation, resourceInstanceId])
+  @@map("relationship_tie")
+}
+
+
+model AuditLogEntry {
+  id String @id @default(cuid())
+  actorId String?
+  action String
+  targetType String?
+  targetId String?
+  diff Json?
+  createdAt DateTime @default(now())
+  @@index([actorId])
+  @@index([action])
+  @@index([createdAt])
+  @@map("audit_log_entry")
+}
+
+model FeatureFlag {
+  id String @id @default(cuid())
+  key String @unique
+  enabled Boolean @default(false)
+  rolloutRules Json?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@map("feature_flag")
+}
+
+model WebhookSubscription {
+  id String @id @default(cuid())
+  url String
+  secret String
+  subscribedEvents String[] @default([])
+  status String @default("ACTIVE")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([status])
+  @@map("webhook_subscription")
+}
+
+
+// Better Auth SSO's provider registry, extended with Arxen's optional
+// default Organization and Access Profile provisioning targets.
+model SsoProvider {
+  id String @id @default(cuid())
+  issuer String
+  domain String
+  providerId String @unique
+  oidcConfig Json?
+  samlConfig Json?
+  organizationId String?
+  userId String
+  defaultOrganizationId String?
+  defaultAccessProfileId String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([domain])
+  @@map("sso_provider")
+}
+
+
+// Group mapping targets are deliberately opaque references across plugins.
+model ScimGroupMapping {
+  id String @id @default(cuid())
+  groupDisplayName String @unique
+  targetHierarchyNodeId String?
+  targetAccessProfileId String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@map("scim_group_mapping")
+}
+// </arxen:generated>

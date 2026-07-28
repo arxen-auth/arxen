@@ -1,0 +1,107 @@
+// Access Control is intentionally isolated from Identity and Organization:
+// userId and organizationId are opaque references owned by their plugins.
+model Resource {
+  id String @id @default(cuid())
+  name String @unique
+  description String?
+  deprecatedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  actions Action[]
+  profileGrants ProfileGrant[]
+  policies Policy[]
+  attributeLookupUrl String?
+  attributeLookupSecret String?
+  @@map("resource")
+}
+
+model Action {
+  id String @id @default(cuid())
+  resourceId String
+  resource Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  name String
+  deprecatedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  policies Policy[]
+  @@unique([resourceId, name])
+  @@map("action")
+}
+
+model AccessProfile {
+  id String @id @default(cuid())
+  organizationId String?
+  name String
+  description String?
+  isSystemDefined Boolean @default(false)
+  createdBy String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  grants ProfileGrant[]
+  assignments AccessProfileAssignment[]
+  policies Policy[]
+  @@unique([organizationId, name])
+  @@map("access_profile")
+}
+
+model ProfileGrant {
+  id String @id @default(cuid())
+  accessProfileId String
+  accessProfile AccessProfile @relation(fields: [accessProfileId], references: [id], onDelete: Cascade)
+  resourceId String
+  resource Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  actionIds String[] @default([])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@unique([accessProfileId, resourceId])
+  @@map("profile_grant")
+}
+
+model AccessProfileAssignment {
+  id String @id @default(cuid())
+  accessProfileId String
+  accessProfile AccessProfile @relation(fields: [accessProfileId], references: [id], onDelete: Cascade)
+  userId String
+  organizationId String
+  scopeHierarchyNodeId String?
+  assignedAt DateTime @default(now())
+  assignedBy String?
+  @@unique([accessProfileId, userId, organizationId])
+  @@index([userId, organizationId])
+  @@map("access_profile_assignment")
+}
+
+model ConditionSet {
+  id String @id @default(cuid())
+  name String @unique
+  conditions Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  policies Policy[]
+  @@map("condition_set")
+}
+
+model Policy {
+  id String @id @default(cuid())
+  accessProfileId String?
+  accessProfile AccessProfile? @relation(fields: [accessProfileId], references: [id], onDelete: Cascade)
+  resourceId String?
+  resource Resource? @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  actionId String?
+  action Action? @relation(fields: [actionId], references: [id], onDelete: Cascade)
+  conditionSetId String?
+  conditionSet ConditionSet? @relation(fields: [conditionSetId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+  @@index([accessProfileId])
+  @@map("policy")
+}
+
+model RelationshipTie {
+  id String @id @default(cuid())
+  subjectUserId String
+  relation String
+  resourceInstanceId String
+  createdAt DateTime @default(now())
+  @@unique([subjectUserId, relation, resourceInstanceId])
+  @@map("relationship_tie")
+}

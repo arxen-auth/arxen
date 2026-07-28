@@ -1,0 +1,28 @@
+# Dependencies and build output
+node_modules/
+.pnpm-store/
+.turbo/
+dist/
+.next/
+coverage/
+*.tsbuildinfo
+
+# Environment and local configuration
+.env
+.env.*
+!.env.example
+
+# Packed artifacts and temporary test files
+*.tgz
+_tmp_*
+test_perm_check_*.tmp
+test_write_check.tmp
+__perm_test
+
+# Local-only planning and pre-release source material
+tasklists/
+.private/
+.agents/
+.codex/
+chat.md
+reply.md

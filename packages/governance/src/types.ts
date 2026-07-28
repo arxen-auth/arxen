@@ -1,0 +1,2 @@
+export type AuditEntry = { id: string; actorId: string | null; action: string; targetType: string | null; targetId: string | null; diff: unknown; createdAt: Date }
+export type GovernanceContract = { recordAudit(actorId: string | null, action: string, diff?: unknown, target?: { type?: string; id?: string }): Promise<AuditEntry>; isFlagEnabled(key: string): Promise<boolean>; setFlag(key: string, enabled: boolean, rolloutRules?: unknown): Promise<void> }

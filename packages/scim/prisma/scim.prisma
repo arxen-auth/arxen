@@ -1,0 +1,10 @@
+// Group mapping targets are deliberately opaque references across plugins.
+model ScimGroupMapping {
+  id String @id @default(cuid())
+  groupDisplayName String @unique
+  targetHierarchyNodeId String?
+  targetAccessProfileId String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@map("scim_group_mapping")
+}

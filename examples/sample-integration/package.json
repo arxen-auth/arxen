@@ -1,0 +1,13 @@
+{
+  "name": "@arxen/sample-integration",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev:api": "tsx api.ts", "dev:web": "next dev web" },
+  "dependencies": {
+    "@arxen/access-control": "workspace:*",
+    "@arxen/adapter-prisma": "workspace:*",
+    "@arxen/core": "workspace:*",
+    "@arxen/next": "workspace:*",
+    "@arxen/organization": "workspace:*"
+  }
+}

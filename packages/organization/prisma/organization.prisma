@@ -1,0 +1,84 @@
+// Organization plugin — deliberately no relation to Identity's User model:
+// plugins communicate through contracts, and user ids are plain references.
+enum MembershipStatus {
+  INVITED
+  ACTIVE
+  SUSPENDED
+  REMOVED
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  EXPIRED
+  REVOKED
+}
+
+model Organization {
+  id        String @id @default(cuid())
+  name      String
+  type      String
+  settings  Json   @default("{}")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  memberships Membership[]
+  invitations Invitation[]
+  hierarchyNodes HierarchyNode[]
+
+  @@index([type])
+  @@map("organization")
+}
+
+model Membership {
+  id             String @id @default(cuid())
+  userId         String
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  hierarchyNodeId String?
+  hierarchyNode   HierarchyNode? @relation(fields: [hierarchyNodeId], references: [id], onDelete: Restrict)
+  status         MembershipStatus @default(ACTIVE)
+  createdAt      DateTime @default(now())
+
+  @@unique([userId, organizationId])
+  @@index([organizationId])
+  @@index([userId])
+  @@index([hierarchyNodeId])
+  @@map("membership")
+}
+
+model HierarchyNode {
+  id             String @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  parentNodeId   String?
+  parent         HierarchyNode? @relation("HierarchyNodeTree", fields: [parentNodeId], references: [id], onDelete: Restrict)
+  children       HierarchyNode[] @relation("HierarchyNodeTree")
+  name           String
+  type           String
+  createdAt      DateTime @default(now())
+
+  memberships Membership[]
+
+  @@index([organizationId])
+  @@index([parentNodeId])
+  @@map("hierarchy_node")
+}
+
+model Invitation {
+  id              String @id @default(cuid())
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  email           String
+  invitedByUserId String
+  hierarchyNodeId String?
+  accessProfileIds String[] @default([])
+  token           String @unique
+  expiresAt       DateTime
+  status          InvitationStatus @default(PENDING)
+  createdAt       DateTime @default(now())
+
+  @@index([organizationId])
+  @@index([email])
+  @@map("invitation")
+}

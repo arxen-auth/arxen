@@ -1,0 +1,3 @@
+{
+  "extends": "@arxen/typescript-config/base.json"
+}

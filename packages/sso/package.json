@@ -1,0 +1,10 @@
+{
+  "name": "@arxen/sso", "version": "0.1.0", "type": "module",
+  "description": "Single sign-on plugin for Arxen.", "license": "MIT", "author": "Rykira Technologies", "repository": { "type": "git", "url": "https://github.com/arxen-auth/arxen.git", "directory": "packages/sso" }, "homepage": "https://arxen.dev", "bugs": { "url": "https://github.com/arxen-auth/arxen/issues" }, "keywords": ["sso", "saml", "oidc", "arxen"], "engines": { "node": ">=20" }, "publishConfig": { "access": "public" },
+  "main": "./dist/index.cjs", "module": "./dist/index.mjs", "types": "./dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.mjs", "require": "./dist/index.cjs" } },
+  "files": ["dist", "prisma", "README.md"], "sideEffects": false,
+  "scripts": { "build": "tsup --config ../../tsup.config.ts", "test": "NODE_ENV=test node --import tsx --test --test-concurrency=1 $(find src -type f -name '*.test.ts' -print)", "typecheck": "tsc --noEmit" },
+  "dependencies": { "@arxen/core": "workspace:*", "@better-auth/sso": "1.6.25" },
+  "devDependencies": { "@arxen/typescript-config": "workspace:*", "tsx": "^4.22.3", "typescript": "^5.9.3" }
+}

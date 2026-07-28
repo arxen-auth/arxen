@@ -1,0 +1,25 @@
+name: Bug report
+description: Report a reproducible problem in Arxen.
+body:
+  - type: markdown
+    attributes:
+      value: "Do not report security vulnerabilities here; use SECURITY.md."
+  - type: input
+    id: package
+    attributes:
+      label: Affected package and version
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Security impact
+      description: State `none known` if this is not security-related.
+    validations:
+      required: true

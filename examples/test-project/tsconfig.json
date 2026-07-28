@@ -1,0 +1,5 @@
+{
+  "extends": "@arxen/typescript-config/node.json",
+  "include": ["lib/**/*.ts"]
+}
+

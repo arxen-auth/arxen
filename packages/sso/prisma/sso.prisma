@@ -1,0 +1,18 @@
+// Better Auth SSO's provider registry, extended with Arxen's optional
+// default Organization and Access Profile provisioning targets.
+model SsoProvider {
+  id String @id @default(cuid())
+  issuer String
+  domain String
+  providerId String @unique
+  oidcConfig Json?
+  samlConfig Json?
+  organizationId String?
+  userId String
+  defaultOrganizationId String?
+  defaultAccessProfileId String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([domain])
+  @@map("sso_provider")
+}

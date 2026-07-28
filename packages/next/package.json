@@ -1,0 +1,11 @@
+{
+  "name": "@arxen/next", "version": "0.1.0", "type": "module",
+  "description": "Next.js helpers and React exports for Arxen.", "license": "MIT", "author": "Rykira Technologies", "repository": { "type": "git", "url": "https://github.com/arxen-auth/arxen.git", "directory": "packages/next" }, "homepage": "https://arxen.dev", "bugs": { "url": "https://github.com/arxen-auth/arxen/issues" }, "keywords": ["nextjs", "react", "authentication", "arxen"], "engines": { "node": ">=20" }, "publishConfig": { "access": "public" },
+  "main": "./dist/index.cjs", "module": "./dist/index.mjs", "types": "./dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.mjs", "require": "./dist/index.cjs" } },
+  "files": ["dist", "README.md"], "sideEffects": false,
+  "scripts": { "build": "tsup --config ../../tsup.config.ts && node ../../scripts/add-use-client.mjs", "typecheck": "tsc --noEmit" },
+  "dependencies": { "@arxen/core": "workspace:*", "@arxen/react": "workspace:*" },
+  "peerDependencies": { "react": "^18.0.0 || ^19.0.0" },
+  "devDependencies": { "@arxen/typescript-config": "workspace:*", "@types/node": "^25.1.0", "@types/react": "^19.2.7", "react": "^19.2.4", "typescript": "^5.9.3" }
+}

@@ -1,0 +1,37 @@
+{
+  "name": "@arxen/test-project",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Persistent minimal consumer fixture for Arxen integration tests.",
+  "scripts": {
+    "arxen": "arxen",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "db:reset": "docker compose down -v && docker compose up -d --wait",
+    "typecheck": "tsc --noEmit",
+    "test:organization": "node --import tsx --test lib/organization.e2e.test.ts",
+    "test:access-control": "node --import tsx --test lib/access-control.e2e.test.ts",
+    "test:hierarchy": "node --import tsx --test lib/hierarchy.e2e.test.ts",
+    "test:governance": "node --import tsx --test lib/governance.e2e.test.ts",
+    "test:enterprise": "node --import tsx --test lib/enterprise.e2e.test.ts"
+  },
+  "dependencies": {
+    "@arxen/adapter-prisma": "workspace:*",
+    "@arxen/access-control": "workspace:*",
+    "@arxen/cli": "workspace:*",
+    "@arxen/core": "workspace:*",
+    "@arxen/governance": "workspace:*",
+    "@arxen/organization": "workspace:*",
+    "@arxen/sso": "workspace:*",
+    "@arxen/scim": "workspace:*",
+    "@prisma/client": "^6.19.0"
+  },
+  "devDependencies": {
+    "@arxen/typescript-config": "workspace:*",
+    "@types/node": "^25.1.0",
+    "prisma": "^6.19.0",
+    "tsx": "^4.22.3",
+    "typescript": "^5.9.3"
+  }
+}

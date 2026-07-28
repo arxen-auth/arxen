@@ -1,0 +1,7 @@
+# Security-sensitive code requires Rykira Technologies maintainer review.
+/packages/core/ @arxen-auth/maintainers
+/packages/access-control/ @arxen-auth/maintainers
+/packages/sso/ @arxen-auth/maintainers
+/packages/scim/ @arxen-auth/maintainers
+/.github/workflows/release.yml @arxen-auth/maintainers
+/packages/*/package.json @arxen-auth/maintainers

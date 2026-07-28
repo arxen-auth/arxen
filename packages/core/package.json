@@ -1,0 +1,41 @@
+{
+  "name": "@arxen/core",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Plugin-based authentication and authorization for TypeScript.",
+  "license": "MIT",
+  "author": "Rykira Technologies",
+  "repository": { "type": "git", "url": "https://github.com/arxen-auth/arxen.git", "directory": "packages/core" },
+  "homepage": "https://arxen.dev",
+  "bugs": { "url": "https://github.com/arxen-auth/arxen/issues" },
+  "keywords": ["authentication", "authorization", "typescript", "arxen"],
+  "engines": { "node": ">=20" },
+  "publishConfig": { "access": "public" },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.mjs", "require": "./dist/index.cjs" } },
+  "files": ["dist", "prisma", "README.md"],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup --config ../../tsup.config.ts",
+    "test": "NODE_ENV=test node --import tsx --test --test-concurrency=1 $(find src -type f -name '*.test.ts' -print)",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@better-auth/passkey": "1.6.25",
+    "better-auth": "1.6.25",
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "@arxen/typescript-config": "workspace:*",
+    "@types/express": "^5.0.5",
+    "@types/node": "^25.1.0",
+    "@types/pg": "^8.15.6",
+    "embedded-postgres": "18.4.0-beta.17",
+    "express": "^5.1.0",
+    "pg": "^8.16.3",
+    "tsx": "^4.22.3",
+    "typescript": "^5.9.3"
+  }
+}
