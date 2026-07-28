@@ -11,6 +11,18 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
     strategy:
       matrix:
         node: [20, 24]
@@ -27,6 +39,8 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+        env:
+          ARXEN_TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
       - run: pnpm build
       - run: pnpm docs:check
       - run: pnpm lint:boundaries
