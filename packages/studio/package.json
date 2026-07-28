@@ -4,6 +4,6 @@
   "main": "./dist/index.cjs", "module": "./dist/index.mjs", "types": "./dist/index.d.ts",
   "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.mjs", "require": "./dist/index.cjs" } },
   "files": ["dist", "README.md"], "sideEffects": false,
-  "scripts": { "build": "tsup --config ../../tsup.config.ts", "test": "node --import tsx --test src/**/*.test.ts", "typecheck": "tsc --noEmit" },
+  "scripts": { "build": "tsup --config ../../tsup.config.ts", "test": "node --import tsx --test $(find src -type f -name '*.test.ts' -print)", "typecheck": "tsc --noEmit" },
   "devDependencies": { "@arxen/typescript-config": "workspace:*", "@types/node": "^25.1.0", "tsx": "^4.22.3", "typescript": "^5.9.3" }
 }
