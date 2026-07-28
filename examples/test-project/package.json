@@ -9,7 +9,7 @@
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
     "db:reset": "docker compose down -v && docker compose up -d --wait",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "prisma generate && tsc --noEmit",
     "test:organization": "node --import tsx --test lib/organization.e2e.test.ts",
     "test:access-control": "node --import tsx --test lib/access-control.e2e.test.ts",
     "test:hierarchy": "node --import tsx --test lib/hierarchy.e2e.test.ts",
