@@ -14,7 +14,7 @@
   "dependencies": { "@arxen/core": "workspace:*" },
   "devDependencies": {
     "@arxen/typescript-config": "workspace:*",
-    "@types/node": "^25.1.0",
+    "@types/node": "^26.1.2",
     "tsx": "^4.22.3",
     "typescript": "^5.9.3"
   }
