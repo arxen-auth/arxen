@@ -1,11 +1,45 @@
 {
   "name": "@arxen/adapter-prisma",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
-  "description": "Prisma adapter for Arxen", "license": "MIT", "author": "Rykira Technologies", "repository": { "type": "git", "url": "https://github.com/arxen-auth/arxen.git", "directory": "packages/adapter-prisma" }, "homepage": "https://arxen.dev", "bugs": { "url": "https://github.com/arxen-auth/arxen/issues" }, "keywords": ["prisma", "authentication", "arxen"], "engines": { "node": ">=22" }, "publishConfig": { "access": "public" },
-  "main": "./dist/index.cjs", "module": "./dist/index.mjs", "types": "./dist/index.d.ts",
-  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.mjs", "require": "./dist/index.cjs" } },
-  "files": ["dist", "README.md"], "sideEffects": false,
+  "description": "Prisma adapter for Arxen",
+  "license": "MIT",
+  "author": "Rykira Technologies",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/arxen-auth/arxen.git",
+    "directory": "packages/adapter-prisma"
+  },
+  "homepage": "https://arxen.dev",
+  "bugs": {
+    "url": "https://github.com/arxen-auth/arxen/issues"
+  },
+  "keywords": [
+    "prisma",
+    "authentication",
+    "arxen"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "sideEffects": false,
   "scripts": {
     "build": "tsup --config ../../tsup.config.ts",
     "typecheck": "tsc --noEmit"
