@@ -1,1 +1,1 @@
-{ "extends": "@arxen/typescript-config/node.json", "include": ["src"] }
+{ "extends": "@arxen/typescript-config/node.json", "compilerOptions": { "types": ["node"] }, "include": ["src"] }

@@ -1,4 +1,4 @@
-import { PrismaClient } from '@prisma/client'
+import { createPrismaClient } from './prisma-client'
 import { prismaAdapter } from '@arxen/adapter-prisma'
 import { createAuth } from '@arxen/core'
 import { organization } from '@arxen/organization'
@@ -7,7 +7,7 @@ import { governance } from '@arxen/governance'
 import { sso } from '@arxen/sso'
 import { scim } from '@arxen/scim'
 
-const prisma = new PrismaClient()
+const prisma = createPrismaClient()
 
 export const auth = createAuth({
   database: prismaAdapter(prisma),

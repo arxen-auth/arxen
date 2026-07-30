@@ -25,7 +25,7 @@ jobs:
           - 5432:5432
     strategy:
       matrix:
-        node: [20, 24]
+        node: [22, 24]
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -38,6 +38,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm typecheck
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
       - run: pnpm test
         env:
           ARXEN_TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres

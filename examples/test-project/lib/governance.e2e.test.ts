@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { PrismaClient } from '@prisma/client'
+import { createPrismaClient } from './prisma-client'
 import { prismaAdapter } from '@arxen/adapter-prisma'
 import { createAuth } from '@arxen/core'
 import { organization } from '@arxen/organization'
 import { accessControl } from '@arxen/access-control'
 import { governance } from '@arxen/governance'
 
-const prisma = new PrismaClient()
+const prisma = createPrismaClient()
 const makeAuth = () => createAuth({ database: prismaAdapter(prisma), plugins: [organization({ workspaces: true, hierarchy: true }), accessControl(), governance()] })
 
 test('example project: governance audits Identity, Organization, Hierarchy, and Access Control mutations', async () => {
