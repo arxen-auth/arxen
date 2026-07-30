@@ -1,6 +1,6 @@
 {
   "name": "@arxen/core",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "description": "Plugin-based authentication and authorization for TypeScript.",
   "license": "MIT",
