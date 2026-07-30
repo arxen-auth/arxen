@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { PrismaClient } from '@prisma/client'
+import { createPrismaClient } from './prisma-client'
 import { createServer } from 'node:http'
 import { auth as authPromise } from './auth'
 
-const prisma = new PrismaClient()
+const prisma = createPrismaClient()
 const auth = await authPromise
 
 test('example project: Access Control checks and cache invalidation work end to end', async () => {

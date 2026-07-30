@@ -7,5 +7,5 @@
   "access": "public",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
-  "ignore": ["@arxen/typescript-config", "@arxen/test-project", "@arxen/sample-integration", "@arxen/docs"]
+  "ignore": ["@arxen/typescript-config", "@arxen/test-project", "@arxen/sample-integration"]
 }

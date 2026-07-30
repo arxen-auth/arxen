@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { PrismaClient } from '@prisma/client'
+import { createPrismaClient } from './prisma-client'
 import { auth as authPromise } from './auth'
 
-const prisma = new PrismaClient()
+const prisma = createPrismaClient()
 const auth = await authPromise
 
 test('example project: SSO provisioning is idempotent and SCIM sync applies hierarchy and profile mappings', async () => {

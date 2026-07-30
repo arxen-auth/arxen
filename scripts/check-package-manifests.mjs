@@ -13,7 +13,7 @@ for (const directory of readdirSync('packages', { withFileTypes: true }).filter(
   if (manifest.homepage !== 'https://arxen.dev') errors.push(`${filename}: invalid homepage`)
   if (manifest.bugs?.url !== 'https://github.com/arxen-auth/arxen/issues') errors.push(`${filename}: invalid bugs URL`)
   if (manifest.publishConfig?.access !== 'public') errors.push(`${filename}: must publish with public access`)
-  if (manifest.engines?.node !== '>=20') errors.push(`${filename}: invalid Node support`)
+  if (manifest.engines?.node !== '>=22') errors.push(`${filename}: invalid Node support`)
 }
 if (errors.length) throw new Error(errors.join('\n'))
 console.log('Package manifest metadata is consistent.')

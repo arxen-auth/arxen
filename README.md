@@ -9,19 +9,21 @@ Arxen is an open-source, plugin-based authentication and authorization toolkit f
 ## Install
 
 ```sh
-pnpm add @arxen/core @arxen/adapter-prisma @prisma/client
+pnpm add @arxen/core @arxen/adapter-prisma @prisma/client @prisma/adapter-pg
 ```
 
 ```ts
+import { PrismaPg } from '@prisma/adapter-pg'
 import { PrismaClient } from '@prisma/client'
 import { createAuth } from '@arxen/core'
 import { prismaAdapter } from '@arxen/adapter-prisma'
 
-const prisma = new PrismaClient()
+const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL })
+const prisma = new PrismaClient({ adapter })
 const auth = await createAuth({ database: prismaAdapter(prisma), plugins: [] })
 ```
 
-Arxen supports Node.js 20 and later. The public documentation site is being prepared at `https://arxen.dev`; until then, package READMEs and the repository examples are the supported reference material. Source and issues: https://github.com/arxen-auth/arxen.
+Arxen supports Node.js 22 and later. The public documentation site is being prepared at `https://arxen.dev`; until then, package READMEs and the repository examples are the supported reference material. Source and issues: https://github.com/arxen-auth/arxen.
 
 ## Status
 

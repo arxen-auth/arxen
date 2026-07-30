@@ -29,9 +29,11 @@ jobs:
       - uses: pnpm/action-setup@v6
         with: { version: 10.33.4 }
       - uses: actions/setup-node@v7
-        with: { node-version: 20, cache: pnpm, registry-url: https://registry.npmjs.org }
+        with: { node-version: 22, cache: pnpm, registry-url: https://registry.npmjs.org }
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
       - run: pnpm test
         env:
           ARXEN_TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
