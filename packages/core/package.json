@@ -56,7 +56,7 @@
     "@arxen/typescript-config": "workspace:*",
     "@types/express": "^5.0.5",
     "@types/node": "^26.1.2",
-    "@types/pg": "^8.15.6",
+    "@types/pg": "^8.20.2",
     "embedded-postgres": "18.4.0-beta.17",
     "express": "^5.1.0",
     "next": "^16.2.12",
